@@ -663,9 +663,7 @@ public class Email {
         preparePersonalizationForAllRecipients();
         prepareSubstitutionsForAllRecipients();
 
-        if (sendAt != null) {
-        	sendAtStamp = String.valueOf(sendAt.getTime() / 1000);
-        }
+        sendAtStamp = sendAt != null ? String.valueOf(sendAt.getTime() / 1000) : null;
 
         JsonObject json = SENDING_GSON.toJsonTree(this).getAsJsonObject();
 

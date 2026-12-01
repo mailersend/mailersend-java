@@ -469,6 +469,13 @@ public class EmailSendTest {
         assertEquals(String.valueOf(SEND_AT), body.get(0).getAsJsonObject().get("send_at").getAsString());
         assertEquals(String.valueOf(SEND_AT + 3600), body.get(1).getAsJsonObject().get("send_at").getAsString());
         assertFalse(body.get(0).getAsJsonObject().has("sendAt"));
+
+        email.setSendAt(null);
+        ms.emails().bulkSend(new Email[] { email, email2 });
+
+        body = client.lastBody().getAsJsonArray();
+        assertFalse(body.get(0).getAsJsonObject().has("send_at"));
+        assertEquals(String.valueOf(SEND_AT + 3600), body.get(1).getAsJsonObject().get("send_at").getAsString());
     }
 
 
