@@ -25,6 +25,9 @@ public class TokenAddRequestBody {
     @SerializedName("domain_id")
     public String domainId = null;
     
+    @SerializedName("expires_at")
+    public String expiresAt = null;
+    
     ArrayList<String> scopes = new ArrayList<String>();
     
     
@@ -35,6 +38,7 @@ public class TokenAddRequestBody {
         
         name = null;
         domainId = null;
+        expiresAt = null;
         scopes.clear();
     }
 }

@@ -8,7 +8,9 @@
 package com.mailersend.sdk.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -388,5 +390,69 @@ public class TokensTest {
 
         assertTrue(token.hasOnlySending);
         assertEquals("mlsn.a1b2c3", token.preview);
+    }
+
+
+    /**
+     * Test that expires_at is sent when set
+     */
+    @Test
+    public void testCreateTokenSendsExpiresAt() throws MailerSendException {
+
+        MailerSend ms = new MailerSend();
+        ms.setToken(TestHelper.validToken);
+
+        CapturingHttpClient client = CapturingHttpClient.install(201, "{\"data\":{\"id\":\"token-id-test\","
+            + "\"name\":\"Test token\",\"scopes\":[\"activity_full\"],\"expires_at\":\"2027-01-31\"}}");
+
+        TokenAdd token = ms.tokens().addBuilder()
+            .name("Test token")
+            .addScope(TokenScopes.activityFull)
+            .expiresAt("2027-01-31")
+            .addToken();
+
+        assertEquals(CapturingHttpClient.json("{'name':'Test token','expires_at':'2027-01-31','scopes':['activity_full']}"), client.lastBody());
+        assertEquals("2027-01-31", token.expiresAt);
+    }
+
+
+    /**
+     * Test that expires_at is not sent when not set
+     */
+    @Test
+    public void testCreateTokenOmitsExpiresAtWhenNotSet() throws MailerSendException {
+
+        MailerSend ms = new MailerSend();
+        ms.setToken(TestHelper.validToken);
+
+        CapturingHttpClient client = CapturingHttpClient.install(201, "{\"data\":{\"id\":\"token-id-test\","
+            + "\"name\":\"Test token\",\"scopes\":[\"activity_full\"],\"expires_at\":null}}");
+
+        TokenAdd token = ms.tokens().addBuilder()
+            .name("Test token")
+            .addScope(TokenScopes.activityFull)
+            .addToken();
+
+        assertFalse(client.lastBody().getAsJsonObject().has("expires_at"));
+        assertNull(token.expiresAt);
+    }
+
+
+    /**
+     * Test that the token response reads expires_at
+     */
+    @Test
+    public void testGetTokenReadsExpiresAt() throws MailerSendException {
+
+        MailerSend ms = new MailerSend();
+        ms.setToken(TestHelper.validToken);
+
+        CapturingHttpClient.install(200, "{\"data\":{\"id\":\"token-id-test\",\"name\":\"My Token\","
+            + "\"status\":\"unpause\",\"scopes\":[\"email_full\"],\"expires_at\":\"2027-01-31\","
+            + "\"created_at\":\"2022-08-19T13:25:53.000000Z\"}}");
+
+        Token token = ms.tokens().getToken("token-id-test");
+
+        assertEquals("2027-01-31", token.expiresAt);
     }
 }

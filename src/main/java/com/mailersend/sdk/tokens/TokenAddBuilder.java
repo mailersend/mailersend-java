@@ -104,6 +104,20 @@ public class TokenAddBuilder {
     
     
     /**
+     * Set the expiration date (YYYY-MM-DD). The token works until the end of that day (UTC)
+     *
+     * @param expiresAt a {@link java.lang.String} object.
+     * @return a {@link com.mailersend.sdk.tokens.TokenAddBuilder} object.
+     */
+    public TokenAddBuilder expiresAt(String expiresAt) {
+        
+        tokenAddBody.expiresAt = expiresAt;
+        
+        return this;
+    }
+    
+    
+    /**
      * Add a scope
      *
      * @param scope a {@link java.lang.String} object.

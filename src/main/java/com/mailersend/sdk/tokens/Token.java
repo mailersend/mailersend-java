@@ -37,6 +37,9 @@ public class Token {
     @SerializedName("domain")
     public TokenDomain domain;
 
+    @SerializedName("expires_at")
+    public String expiresAt;
+
     @SerializedName("created_at")
     private String createdAtStr;
     
