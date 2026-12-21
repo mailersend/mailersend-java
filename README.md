@@ -2296,6 +2296,16 @@ public void CreateToken() {
 }
 ```
 
+To create a token that expires, pass a date in the `YYYY-MM-DD` format. The token works until the end of that day (UTC):
+
+```java
+TokenAdd token = ms.tokens().addBuilder()
+    .name("Test token")
+    .addScope(TokenScopes.emailFull)
+    .expiresAt("2027-01-31")
+    .addToken();
+```
+
 ### Update token (pause / unpause)
 
 Pause or unpause a token by passing `true` or `false`:
